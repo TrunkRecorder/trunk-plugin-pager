@@ -3,9 +3,9 @@
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
+use crate::{Flex, PageKind, Pocsag, Protocol};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use crate::{Flex, PageKind, Pocsag, Protocol};
 use trunk_recorder_plugin::{Host, Manifest, NoConfig, Page, PageFormat, Plugin, Product, Setup, Tap, TapChunk, TapData};
 
 #[derive(Serialize, Deserialize, JsonSchema)]
@@ -107,10 +107,10 @@ impl Plugin for Pager {
             let over = s.held.len().saturating_sub(HELD_MOST);
             s.held.drain(..over);
         }
-        if chunk.last {
-            if let Some(s) = self.streams.remove(&chunk.stream).filter(|s| !s.held.is_empty()) {
-                self.host.debug(format!("{} {:.4} MHz: {} pages with no call to go with", chunk.short_name, chunk.freq_hz / 1e6, s.held.len()));
-            }
+        if chunk.last
+            && let Some(s) = self.streams.remove(&chunk.stream).filter(|s| !s.held.is_empty())
+        {
+            self.host.debug(format!("{} {:.4} MHz: {} pages with no call to go with", chunk.short_name, chunk.freq_hz / 1e6, s.held.len()));
         }
     }
 }
@@ -186,7 +186,10 @@ mod tests {
         assert_eq!(made.len(), 1, "{made:?}");
         assert_eq!((made[0].call_id, made[0].transmission_id.as_str(), made[0].kind()), (Some(41), "", "page"));
         let ProductData::Page(p) = &made[0].data else { panic!("{:?}", made[0].data) };
-        assert_eq!((p.protocol.as_str(), p.baud, p.address, p.function, p.format, p.text.as_str()), ("pocsag", 1200, 1234560, Some(3), PageFormat::Alpha, "ENGINE 4 RESPOND"));
+        assert_eq!(
+            (p.protocol.as_str(), p.baud, p.address, p.function, p.format, p.text.as_str()),
+            ("pocsag", 1200, 1234560, Some(3), PageFormat::Alpha, "ENGINE 4 RESPOND")
+        );
     }
 
     /// With no call on the channel there is nothing for a page to be a product of.

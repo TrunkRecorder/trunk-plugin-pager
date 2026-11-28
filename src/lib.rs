@@ -8,14 +8,17 @@
 //! Ports of `bch.ts`, `pocsag.ts` and `flexOTA.ts` from argusrf (see the doc
 //! comments in each module for what changed to make them streaming).
 
+// Index loops are how these decoders read: symbol k, word w, bit b of several arrays at once.
+#![allow(clippy::needless_range_loop, clippy::type_complexity)]
+
 pub mod bch;
 pub mod flex;
 pub mod plugin;
-pub mod wav;
 pub mod pocsag;
 mod slicer;
 #[cfg(test)]
 mod testsig;
+pub mod wav;
 
 pub use flex::Flex;
 pub use pocsag::Pocsag;

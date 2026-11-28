@@ -68,20 +68,7 @@ impl Slicer {
     pub fn new(sample_rate: f64, baud: f64) -> Self {
         let sps = sample_rate / baud;
         let w = (sps.round() as usize).max(1);
-        Slicer {
-            sps,
-            w,
-            half: w >> 1,
-            raw: Vec::new(),
-            rbase: 0,
-            filt: Vec::new(),
-            fbase: 0,
-            total: 0,
-            acc: 0.0,
-            last: None,
-            center: 0.0,
-            locked: false,
-        }
+        Slicer { sps, w, half: w >> 1, raw: Vec::new(), rbase: 0, filt: Vec::new(), fbase: 0, total: 0, acc: 0.0, last: None, center: 0.0, locked: false }
     }
 
     /// Samples currently held (for the bounded-memory tests).
@@ -108,7 +95,7 @@ impl Slicer {
             self.acc -= self.raw_at(i - self.w) as f64;
         }
         if i >= self.half {
-            let lo = if i + 1 >= self.w { i + 1 - self.w } else { 0 };
+            let lo = (i + 1).saturating_sub(self.w);
             let count = i - lo + 1;
             self.filt.push((self.acc / count as f64) as f32);
         }
@@ -125,7 +112,7 @@ impl Slicer {
             if i >= self.w {
                 self.acc -= self.raw_at(i - self.w) as f64;
             }
-            let lo = if i + 1 >= self.w { i + 1 - self.w } else { 0 };
+            let lo = (i + 1).saturating_sub(self.w);
             let count = (n as isize - 1) - lo as isize + 1;
             let v = self.acc / count.max(1) as f64;
             if i >= self.half {
@@ -182,22 +169,14 @@ impl Slicer {
 
     fn emit(&mut self, pos: f64, sink: &mut dyn FnMut(Sym) -> bool) {
         let v = self.lerp(pos);
-        let sym = Sym {
-            bit: if v - self.center > 0.0 { 1 } else { 0 },
-            soft: self.point_sample(pos),
-            instant: pos,
-        };
+        let sym = Sym { bit: if v - self.center > 0.0 { 1 } else { 0 }, soft: self.point_sample(pos), instant: pos };
         self.last = Some(pos);
         self.locked = sink(sym);
     }
 
     fn run(&mut self, finish: bool, sink: &mut dyn FnMut(Sym) -> bool) {
         loop {
-            let progressed = if self.locked && self.last.is_some() {
-                self.track_one(sink)
-            } else {
-                self.block(finish, sink)
-            };
+            let progressed = if self.locked && self.last.is_some() { self.track_one(sink) } else { self.block(finish, sink) };
             if !progressed {
                 break;
             }
@@ -211,7 +190,8 @@ impl Slicer {
         let pos = self.last.unwrap();
         let n = self.nfilt();
         let sps = self.sps;
-        if !(pos + sps + 1.0 < n as f64) {
+        // (Also when pos is NaN: nothing to step from.)
+        if (pos + sps + 1.0).partial_cmp(&(n as f64)) != Some(std::cmp::Ordering::Less) {
             return false;
         }
         let guard = sps * 0.1;

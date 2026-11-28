@@ -40,3 +40,10 @@ The decoders are Rust ports of ArgusRF's `pocsag.ts`, `bch.ts` and `flexOTA.ts`,
 a shared slicer with Gardner timing (`src/slicer.rs`), every POCSAG baud and both polarities
 tried at once with only the leader reporting, FLEX frames decoded as their symbols arrive. One
 deliberate change: a POCSAG message carries on into the next batch rather than ending at each.
+
+## Licence
+
+GPL-2.0-or-later (see LICENSE). The decoders are ports of ArgusRF's TypeScript ones; its FLEX
+decoder came from [jjwbruijn/POCSAG_FLEX_Modem](https://github.com/jjwbruijn/POCSAG_FLEX_Modem),
+checked against [multimon-ng](https://github.com/EliasOenal/multimon-ng) (GPL-2.0), whose mode
+codes and sync tolerances are used here.

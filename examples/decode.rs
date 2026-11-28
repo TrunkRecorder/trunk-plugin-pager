@@ -17,9 +17,23 @@ fn main() {
         p.flush(&mut out);
         f.push(&audio, &mut out);
         f.flush(&mut out);
-        println!("{path}: {} page(s){}", out.len(), p.lock().map_or(String::new(), |(baud, inv, syncs)| format!(", POCSAG {baud} locked (inverted {inv}, {syncs} syncs)")));
+        println!(
+            "{path}: {} page(s){}",
+            out.len(),
+            p.lock().map_or(String::new(), |(baud, inv, syncs)| format!(", POCSAG {baud} locked (inverted {inv}, {syncs} syncs)"))
+        );
         for g in out {
-            println!("  {:?} {} {} addr {} fn {:?} {:?} errs {}: {:?}", g.protocol, g.baud, g.mode.unwrap_or(""), g.address, g.function, g.kind, g.errors, g.text);
+            println!(
+                "  {:?} {} {} addr {} fn {:?} {:?} errs {}: {:?}",
+                g.protocol,
+                g.baud,
+                g.mode.unwrap_or(""),
+                g.address,
+                g.function,
+                g.kind,
+                g.errors,
+                g.text
+            );
         }
     }
 }

@@ -160,11 +160,7 @@ fn decode_phases(phase_words: &[Vec<u32>], mode: &'static Mode) -> Vec<Page> {
     let mut out = Vec::new();
     let mut pending = Vec::new();
     for (frame, words) in phase_words.iter().enumerate() {
-        let p = Phase {
-            words: words[..WORDS_PER_PHASE].to_vec(),
-            ok: vec![true; WORDS_PER_PHASE],
-            corr: vec![0; WORDS_PER_PHASE],
-        };
+        let p = Phase { words: words[..WORDS_PER_PHASE].to_vec(), ok: vec![true; WORDS_PER_PHASE], corr: vec![0; WORDS_PER_PHASE] };
         let mut ctx = Ctx { mode, frame: frame as u32, out: &mut out, pending: &mut pending };
         parse_phase(&p, &mut ctx);
     }
@@ -288,9 +284,8 @@ fn soft_bch_passes_a_clean_word_through() {
 #[test]
 fn deinterleave_identity_for_every_mux() {
     for mux in [1usize, 2, 4] {
-        let phases: Vec<Vec<u32>> = (0..mux)
-            .map(|ph| (0..WORDS_PER_PHASE).map(|w| createcrc(swap32(((ph * 97 + w * 7 + 1) & 0x1fffff) as u32))).collect())
-            .collect();
+        let phases: Vec<Vec<u32>> =
+            (0..mux).map(|ph| (0..WORDS_PER_PHASE).map(|w| createcrc(swap32(((ph * 97 + w * 7 + 1) & 0x1fffff) as u32))).collect()).collect();
         let bits = interleave(&phases, mux);
         let out = deinterleave(&bits, mux, None);
         assert_eq!(out.len(), mux);
@@ -417,12 +412,7 @@ fn expect_pages(mux: usize) -> Vec<(u64, String)> {
     let mut v: Vec<(u64, String)> = match mux {
         1 => vec![(1234567, "HELLO FLEX ONE".into())],
         2 => vec![(7968095, "LONG ADDRESS PAGE".into()), (555000, "1234".into())],
-        _ => vec![
-            (1111111, "FOUR PHASES A".into()),
-            (222222, "5678".into()),
-            (7902564, "BRAVO LONG".into()),
-            (1500000, "PHASE D".into()),
-        ],
+        _ => vec![(1111111, "FOUR PHASES A".into()), (222222, "5678".into()), (7902564, "BRAVO LONG".into()), (1500000, "PHASE D".into())],
     };
     v.sort();
     v
@@ -451,22 +441,12 @@ fn audio_every_mode_decodes() {
 #[test]
 fn audio_two_frames_reassemble_an_alpha_fragmented_across_frames() {
     let mode = m3200_4();
-    let f1 = vec![
-        alpha_phase(987654, "PART ONE ", AlphaOpts { fragmentno: 3, continued: 1, messageno: 7, long: false }),
-        numeric_phase(555000, "9876"),
-    ];
-    let f2 = vec![
-        alpha_phase(987654, "PART TWO", AlphaOpts { fragmentno: 0, continued: 0, messageno: 7, long: false }),
-        numeric_phase(444444, "4321"),
-    ];
+    let f1 = vec![alpha_phase(987654, "PART ONE ", AlphaOpts { fragmentno: 3, continued: 1, messageno: 7, long: false }), numeric_phase(555000, "9876")];
+    let f2 = vec![alpha_phase(987654, "PART TWO", AlphaOpts { fragmentno: 0, continued: 0, messageno: 7, long: false }), numeric_phase(444444, "4321")];
     let audio = transmission(mode, &[f1, f2], 5, 1.0, 0.0, 77);
     let out = run(&audio, 0);
     let got = sorted(&out);
-    assert_eq!(
-        got,
-        vec![(444444, "4321".to_string()), (555000, "9876".to_string()), (987654, "PART ONE PART TWO".to_string())],
-        "{out:?}"
-    );
+    assert_eq!(got, vec![(444444, "4321".to_string()), (555000, "9876".to_string()), (987654, "PART ONE PART TWO".to_string())], "{out:?}");
     let joined = out.iter().find(|p| p.address == 987654).unwrap();
     assert_eq!(joined.frame, Some(1));
 }
@@ -485,14 +465,8 @@ fn audio_with_noise_symbol_clock_error_and_every_alignment_offset() {
 #[test]
 fn small_uneven_chunks_match_one_big_push() {
     let mode = m3200_4();
-    let f1 = vec![
-        alpha_phase(987654, "PART ONE ", AlphaOpts { fragmentno: 3, continued: 1, messageno: 7, long: false }),
-        numeric_phase(555000, "9876"),
-    ];
-    let f2 = vec![
-        alpha_phase(987654, "PART TWO", AlphaOpts { fragmentno: 0, continued: 0, messageno: 7, long: false }),
-        numeric_phase(444444, "4321"),
-    ];
+    let f1 = vec![alpha_phase(987654, "PART ONE ", AlphaOpts { fragmentno: 3, continued: 1, messageno: 7, long: false }), numeric_phase(555000, "9876")];
+    let f2 = vec![alpha_phase(987654, "PART TWO", AlphaOpts { fragmentno: 0, continued: 0, messageno: 7, long: false }), numeric_phase(444444, "4321")];
     let audio = transmission(mode, &[f1, f2], 5, 1.0, 20.0, 77);
     let whole = run(&audio, 0);
     assert_eq!(whole.len(), 3, "{whole:?}");
@@ -627,9 +601,7 @@ fn dump_synthetic_transmissions() {
 #[test]
 fn memory_stays_bounded_over_many_frames() {
     let mode = m3200_4();
-    let frames: Vec<Vec<Vec<u32>>> = (0..10)
-        .map(|i| vec![numeric_phase(100000 + i, &format!("{:04}", 1000 + i)), numeric_phase(200000 + i, "4321")])
-        .collect();
+    let frames: Vec<Vec<Vec<u32>>> = (0..10).map(|i| vec![numeric_phase(100000 + i, &format!("{:04}", 1000 + i)), numeric_phase(200000 + i, "4321")]).collect();
     let audio = transmission(mode, &frames, 5, 1.0, 20.0, 77);
     let mut f = Flex::new(FS);
     let mut out = Vec::new();

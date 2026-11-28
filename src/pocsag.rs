@@ -216,12 +216,7 @@ impl Decoder {
                 let addr18 = ((word >> 13) & 0x3ffff) as u64;
                 let func = ((word >> 11) & 3) as u8;
                 let frame = (c >> 1) as u64; // two codewords per frame -> frame position 0..7
-                self.pending = Some(Pending {
-                    address: addr18 * 8 + frame,
-                    func,
-                    bits: Vec::new(),
-                    errors: corr.max(0) as u32,
-                });
+                self.pending = Some(Pending { address: addr18 * 8 + frame, func, bits: Vec::new(), errors: corr.max(0) as u32 });
             } else if let Some(p) = self.pending.as_mut() {
                 // Message codeword: append its 20 data bits (bits 30..11).
                 let data = (word >> 11) & 0xfffff;
@@ -320,11 +315,7 @@ impl Pocsag {
         self.cands = POCSAG_BAUDS
             .iter()
             .filter(|&&b| self.sample_rate / b as f64 >= 2.0)
-            .map(|&baud| Cand {
-                slicer: Slicer::new(self.sample_rate, baud as f64),
-                normal: Decoder::new(baud, false),
-                inverted: Decoder::new(baud, true),
-            })
+            .map(|&baud| Cand { slicer: Slicer::new(self.sample_rate, baud as f64), normal: Decoder::new(baud, false), inverted: Decoder::new(baud, true) })
             .collect();
         self.last = None;
     }

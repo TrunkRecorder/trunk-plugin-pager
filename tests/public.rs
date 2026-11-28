@@ -3,7 +3,7 @@
 //! messages. multimon-ng's are FLAC: make 16-bit mono 22,050 Hz WAVs of them with
 //! `sox <name>.flac <name>.wav` (github.com/EliasOenal/multimon-ng, test/samples).
 
-use trunk_plugin_pager::{wav, Flex, Page, Pocsag};
+use trunk_plugin_pager::{Flex, Page, Pocsag, wav};
 
 /// The pages in `name`, or none when it isn't there.
 fn decode(name: &str) -> Option<Vec<Page>> {

@@ -63,7 +63,7 @@ pub fn channel(x: &mut [f32], alpha: f32, noise: f32, seed: u64) {
 
 pub fn read_cf32(path: &str) -> Option<Vec<f32>> {
     let b = std::fs::read(path).ok()?;
-    Some(b.chunks_exact(4).map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect())
+    Some(b.as_chunks::<4>().0.iter().map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect())
 }
 
 /// `core:sample_rate` from a SigMF meta file.
@@ -73,7 +73,7 @@ pub fn sigmf_rate(meta_path: &str) -> Option<f64> {
     let rest = &s[i..];
     let colon = rest.find(':')?;
     let rest = &rest[colon + 1..];
-    let end = rest.find(|c: char| c == ',' || c == '}' || c == '\n')?;
+    let end = rest.find([',', '}', '\n'])?;
     rest[..end].trim().parse().ok()
 }
 

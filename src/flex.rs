@@ -31,7 +31,7 @@
 
 use std::collections::{HashSet, VecDeque};
 
-use crate::bch::{bch_decode, BchResult};
+use crate::bch::{BchResult, bch_decode};
 use crate::slicer::{Slicer, Sym};
 use crate::{Page, PageKind, Protocol};
 
@@ -527,12 +527,7 @@ fn decode_address(p: &Phase, a: usize) -> Addr {
         // encode side, and cross-checking multimon-ng, gives `v0 - 1`.)
         if t0 == St::Long1 && t1 == St::Long2 {
             let ric = (2097151i64 - v1 as i64) * 32768 + 2068481 + v0 as i64 - 1;
-            return Addr {
-                ric: ric as u64,
-                words: 2,
-                ok: p.is_ok(a) && p.is_ok(a + 1),
-                errs: p.errs(a) + p.errs(a + 1),
-            };
+            return Addr { ric: ric as u64, words: 2, ok: p.is_ok(a) && p.is_ok(a + 1), errs: p.errs(a) + p.errs(a + 1) };
         }
         // 1-3 / 1-4 / 2-3 consume two words but their arithmetic is unspecified.
         return Addr { ric: 0, words: 2, ok: false, errs: 0 };
@@ -553,9 +548,7 @@ fn decode_numeric(p: &Phase, vec: u32, addr: &Addr, vi: usize) -> (String, u32) 
     if addr.words == 1 {
         first_idx = blockstart;
         blockstart += 1;
-        if blocklength > 0 {
-            blocklength -= 1;
-        }
+        blocklength = blocklength.saturating_sub(1);
     } else {
         first_idx = vi + 1;
     }
@@ -775,11 +768,9 @@ impl Raw {
             let v = self.at(t, half) - center;
             if let Some((pv, pt)) = prev {
                 let trusted = pv.signum() != v.signum() && (fsk == 2 || (pv.abs() > outer && v.abs() > outer));
-                if trusted {
-                    if let Some(c) = self.crossing(pt, t, center) {
-                        let err = c - (pt + t) / 2.0;
-                        t += CLOCK_GAIN * err;
-                    }
+                if trusted && let Some(c) = self.crossing(pt, t, center) {
+                    let err = c - (pt + t) / 2.0;
+                    t += CLOCK_GAIN * err;
                 }
             }
             out.push(v);
@@ -980,14 +971,15 @@ impl Chain {
                 // Sync 1, as matched, has its 1s low.
                 let win = Win { start: 0, bits: soft.iter().map(|&v| (v > 0.0) as u8).collect(), soft };
                 // (Its best over every start tried: the data may start a little off.)
-                let best = (-20isize..=20).map(|d| score_offset(&win, (MARGIN as isize + d) as usize, mode, levels)).max_by_key(|o| (o.score / 100, o.valid, o.score));
+                let best =
+                    (-20isize..=20).map(|d| score_offset(&win, (MARGIN as isize + d) as usize, mode, levels)).max_by_key(|o| (o.score / 100, o.valid, o.score));
                 (best.unwrap_or(OffsetScore { score: 0, valid: 0 }), win)
             })
             .collect();
         // (The structure found first, then words that decode: the small tie-break term
         // in the score mustn't outvote a phase whose words all decode.)
         let rank = |o: &OffsetScore| (o.score / 100, o.valid, o.score);
-        wins.sort_by(|a, b| rank(&b.0).cmp(&rank(&a.0)));
+        wins.sort_by_key(|w| std::cmp::Reverse(rank(&w.0)));
         let win = &wins[0].1;
         let base = MARGIN;
         // Score every candidate data start; the per-mode delta is the one that
@@ -1111,10 +1103,10 @@ impl Flex {
                     continue;
                 }
                 self.order.push_back(key);
-                if self.order.len() > DEDUP_KEEP {
-                    if let Some(old) = self.order.pop_front() {
-                        self.seen.remove(&old);
-                    }
+                if self.order.len() > DEDUP_KEEP
+                    && let Some(old) = self.order.pop_front()
+                {
+                    self.seen.remove(&old);
                 }
                 out.push(p);
             }
