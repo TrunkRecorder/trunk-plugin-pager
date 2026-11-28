@@ -18,18 +18,18 @@ their pages alone, without audio, and a call with nothing decoded isn't kept.
 Needs the recorder with call products (TrunkRecorder/trunk-recorder-pro#283); until an SDK
 release has them, this builds against that branch.
 
-- **POCSAG**: decodes synthetic signals at every baud, either polarity, with noise and offset.
-  It locks on a real 1200 baud capture but hasn't decoded a real page yet: none was on the air
-  here.
-- **FLEX**: decodes synthetic signals in all four modes. It decodes nothing yet from real
-  929.6125 MHz FLEX (`tests/air`, the ignored `flex_bursts_decode`).
+- **POCSAG**: decodes multimon-ng's samples at 512, 1200 and 2400 baud exactly, and synthetic
+  signals with noise and offset in either polarity. No real POCSAG channel was on the air here.
+- **FLEX**: decodes multimon-ng's real 1600/2 sample (a Dutch P2000 test alarm: every page its
+  test expects, 35 in all) and real 6400/4 off the air at 929.6125 MHz (every burst), as well
+  as synthetic signals in all four modes. No 3200/2 or 3200/4 recording has been tried.
 - A random codeword passes BCH(31,21) about half the time, so noise after a POCSAG lock can make
   a few junk pages.
 
 ## Developing
 
 ```bash
-cargo test
+cargo test                       # TEST_CAPTURES=<folder> for the recordings in tests/public.rs and tests/air.rs
 cargo run --release --example decode -- tap.fm.discriminator.wav …   # pages in saved taps
 ```
 

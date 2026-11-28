@@ -343,8 +343,9 @@ fn frame_pieces(mode: &Mode, phases: &[Vec<u32>], extra: usize, speed: f64, rng:
             v.push((levels[level], t_data));
         }
     } else {
+        // Data bits the other way up from Sync 1's: 1 is the higher frequency.
         for &b in &bits {
-            v.push((sym(b), t_data));
+            v.push((-sym(b), t_data));
         }
     }
     // Pad to the 3000-symbol frame pitch (1.875 s) with idle dotting.
@@ -636,7 +637,7 @@ fn memory_stays_bounded_over_many_frames() {
     for c in audio.chunks(1000) {
         f.push(c, &mut out);
         for ch in &f.chains {
-            peak = peak.max(ch.s1.buffered() + ch.s2.buffered() + ch.a.h.bits.len() * 3 + ch.h2.bits.len() * 3);
+            peak = peak.max(ch.s1.buffered() + ch.a.h.bits.len() * 3 + ch.raw.v.len());
         }
     }
     f.flush(&mut out);
