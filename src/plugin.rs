@@ -140,7 +140,7 @@ fn page(p: crate::Page) -> Page {
 mod tests {
     use super::*;
     use crate::testsig::{channel, nrz, render};
-    use trunk_recorder_plugin::{HostMessage, ProductData, testing};
+    use trunk_recorder_plugin::{HostMessage, ProductData, VoiceMode, testing};
 
     fn chunk(stream: u64, seq: u32, n: usize, call_id: Option<u32>, samples: &[f32]) -> HostMessage {
         HostMessage::Tap(TapChunk {
@@ -158,7 +158,7 @@ mod tests {
             call_id,
             talkgroup: None,
             unit: None,
-            voice_mode: "fm".into(),
+            voice_mode: Some(VoiceMode::Fm),
             decrypted: false,
             time: 1000.0 + seq as f64,
             data: TapData::Pcm { rate: 22_050, samples: samples.iter().map(|&v| v as i16).collect() },
