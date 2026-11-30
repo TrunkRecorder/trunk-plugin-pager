@@ -50,7 +50,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "pager"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "schemars",
  "serde",
@@ -190,9 +190,9 @@ dependencies = [
 
 [[package]]
 name = "trunk-recorder-plugin"
-version = "0.18.0"
+version = "0.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ae2eae2074267cecbdfdc498ae90045e17e4ae5a691f38c8f20447c03d31cb97"
+checksum = "37a6b2c8c862c84a8acb252b5ae133219bc2e2d9e5ae06b15b61d340409ba27e"
 dependencies = [
  "schemars",
  "serde",
