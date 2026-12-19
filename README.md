@@ -15,7 +15,7 @@ their pages alone, without audio, and a call with nothing decoded isn't kept.
 
 ## Status
 
-Needs Trunk Recorder Pro newer than v0.5.3 (plugin SDK 0.19).
+Needs Trunk Recorder Pro 0.8.0 or later (plugin SDK 0.24, plugin API 2).
 
 - **POCSAG**: decodes multimon-ng's samples at 512, 1200 and 2400 baud exactly, and synthetic
   signals with noise and offset in either polarity. No real POCSAG channel was on the air here.
